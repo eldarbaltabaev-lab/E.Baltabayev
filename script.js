@@ -14,7 +14,7 @@ const C = (n) => collection(db, n), tasksC = C('tasks'), sugC = C('suggestions')
 // ── Константы и состояние ──
 const $ = (id) => document.getElementById(id);
 const STATUSES = ['idea', 'dev', 'test', 'done'];
-const KANJI = { idea: '案', dev: '作', test: '試', done: '完' };
+const KANJI = { idea: '01', dev: '02', test: '03', done: '04' }; // номер этапа
 const LABEL = { idea: 'Идея', dev: 'В разработке', test: 'Тестирование', done: 'Готово' };
 const VERD = { accepted: 'Принято', planned: 'В планах', declined: 'Отклонено' };
 const PRIO = { low: 'Низкий', med: 'Средний', high: 'Высокий', crit: 'Критический' }, PW = { crit: 0, high: 1, med: 2, low: 3 };
@@ -115,7 +115,6 @@ ${isAdmin ? `<div class="card-actions">${next ? `<button onclick="moveTask('${t.
 <div class="card-desc">${guest ? '' : esc(t.desc)}</div>
 ${(t.tags || []).length ? `<div>${t.tags.map((g) => `<button class="ptag" data-tag="${esc(g)}">#${esc(g)}</button>`).join('')}</div>` : ''}
 <div class="card-meta"><time title="${esc(fullDate(t.createdAt))}">${ago(t.createdAt)}</time>${badge}${dueTag(t)}${guest ? '<span class="tag">от посетителя</span>' : ''}${t.verdict ? `<span class="tag verd-${t.verdict}">${VERD[t.verdict]}</span>` : ''}${nc ? `<span class="mi" title="Комментарии">${ic('message')}${nc}</span>` : ''}${since >= 1 ? `<span>в работе ${since} дн.</span>` : ''}${t.status === 'idea' ? `<button class="vote" data-vote="${t.id}" aria-pressed="${mine.has(t.id)}" title="Поддержать идею">${ic('up')}${votes[t.id] || 0}</button>` : ''}</div>
-<i class="stamp" aria-hidden="true">${KANJI[t.status]}</i>
 ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="card-link" data-track="${t.id}">${ic('external')}Открыть проект</a>` : ''}`;
 }
 
@@ -159,7 +158,7 @@ function renderTimeline() {
   let m = '';
   const items = tasks.filter((t) => !pendingDel.has(t.id) && visible(t)).sort((a, b) => b.createdAt - a.createdAt);
   $('timeline').innerHTML = items.length ? items.map((t) => {
-    const mo = new Date(t.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }), head = mo !== m ? `<h3 class="tl-m">${mo}</h3>` : ''; m = mo;
+    const mo = new Date(t.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }).replace(/\s*г\.$/, ''), head = mo !== m ? `<h3 class="tl-m">${mo}</h3>` : ''; m = mo;
     return `${head}<div class="tl-i" data-id="${t.id}" tabindex="0" style="--c:var(--${t.status})"><i class="kj">${KANJI[t.status]}</i><div><b>${esc(t.title)}</b><span>${LABEL[t.status]} · ${esc(fullDate(t.createdAt))}</span></div></div>`;
   }).join('') : '<p class="tl-e">Ничего не найдено</p>';
 }
@@ -261,18 +260,10 @@ document.addEventListener('pointerdown', (e) => {
   b.append(sp); setTimeout(() => sp.remove(), 650);
 });
 
-// ── Дата, сезоны, подвал ──
-const MONTHS = ['睦月', '如月', '弥生', '卯月', '皐月', '水無月', '文月', '葉月', '長月', '神無月', '霜月', '師走'];
-const setToday = () => { const d = new Date(); $('today').textContent = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + MONTHS[d.getMonth()]; };
-const SEASONS = {
-  winter: { k: '冬', f: 'снег идёт, проекты растут' }, spring: { k: '桜', f: 'лепестки летят, проекты цветут' },
-  summer: { k: '緑', f: 'светлячки в траве, проекты зреют' }, autumn: { k: '秋', f: 'листья падают, проекты зреют' },
-};
-const qs = new URLSearchParams(location.search).get('season');
-const SEASON = SEASONS[qs] ? qs : ((m) => (m === 11 || m < 2 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn'))(new Date().getMonth());
-const SS = SEASONS[SEASON];
-document.documentElement.dataset.season = SEASON; 
-document.querySelectorAll('[data-sk]').forEach((el) => { el.textContent = SS.k; }); $('foot-t').textContent = SS.f;
+// ── Дата и подвал ──
+const isoWeek = (d) => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); x.setUTCDate(x.getUTCDate() + 4 - (x.getUTCDay() || 7)); return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
+const setToday = () => { const d = new Date(); $('today').textContent = d.toLocaleDateString('ru-RU', { weekday: 'short' }).toUpperCase() + ' ' + d.toLocaleDateString('ru-RU') + ' · неделя ' + isoWeek(d); };
+$('foot-t').textContent = 'Идеи → разработка → тестирование → готово';
 setToday(); setInterval(setToday, 6e4); $('yr').textContent = new Date().getFullYear();
 
 // Тема: по умолчанию как в системе, выбор пользователя запоминается
@@ -280,7 +271,7 @@ const darkMq = matchMedia('(prefers-color-scheme: dark)');
 const applyTheme = () => {
   const t = store.get('theme', null) || (darkMq.matches ? 'dark' : 'light'), dark = t === 'dark';
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name=theme-color]').content = dark ? '#0c0f2a' : '#e8ebf7';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#111110' : '#f1efe9';
   $('theme-btn').innerHTML = ic(dark ? 'sun' : 'moon'); $('theme-btn').title = dark ? 'Светлая тема (T)' : 'Тёмная тема (T)'; $('theme-btn').setAttribute('aria-label', $('theme-btn').title);
 };
 window.toggleTheme = () => { store.set('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyTheme(); };
@@ -296,8 +287,8 @@ function bell() { // колокольчик из трёх тонов
   } catch {}
 }
 { const d = new Date(); // открытка 28 дек – 10 янв (проверка: ?ny=1)
-  if (((d.getMonth() === 11 && d.getDate() >= 28) || (d.getMonth() === 0 && d.getDate() <= 10) || /[?&]ny=1/.test(location.search)) && !sessionStorage.getItem('ny')) { open('modal-ny'); try { sessionStorage.setItem('ny', 1); } catch {} } }
-function celebrate() { bell(); toast('完 · проект завершён!'); const r = $('list-done').getBoundingClientRect(); fx.burst(r.left + r.width / 2, Math.max(r.top + 70, 90)); }
+  if (((d.getMonth() === 11 && d.getDate() >= 28) || (d.getMonth() === 0 && d.getDate() <= 10) || /[?&]ny=1/.test(location.search)) && !sessionStorage.getItem('ny')) { $('ny-y').textContent = d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); open('modal-ny'); try { sessionStorage.setItem('ny', 1); } catch {} } }
+function celebrate() { bell(); toast('Проект завершён'); const r = $('list-done').getBoundingClientRect(); fx.burst(r.left + r.width / 2, Math.max(r.top + 70, 90)); }
 
 // ── Перетаскивание ──
 window.allowDrop = (e) => { if (!isAdmin) return; e.preventDefault(); e.currentTarget.classList.add('drag-over'); };
@@ -427,40 +418,37 @@ window.approveIdea = async (id) => {
 };
 window.rejectIdea = (id) => deleteDoc(doc(db, 'suggestions', id)).then(() => toast('Идея отклонена')).catch(handle);
 
-// ── Сезонные частицы и искры (canvas) ──
+// ── Сетка точек под курсором и искры при завершении (canvas) ──
 let snowOn = store.get('snow', false);
 $('snow-btn').setAttribute('aria-pressed', snowOn);
 window.toggleSnow = () => { snowOn = !snowOn; store.set('snow', snowOn); $('snow-btn').setAttribute('aria-pressed', snowOn); toast(snowOn ? 'Эффекты включены' : 'Эффекты выключены'); };
 const fx = { sparks: [], burst() {} };
-const P = { winter: { c: ['#fff'] }, autumn: { c: ['#e0412f', '#e8892a', '#d8b25a', '#b3341f'], leaf: 1 }, spring: { c: ['#ffc8dc', '#ffe3ec', '#ffb0cc'], leaf: 1 }, summer: { c: ['#e2f78a', '#b8ee7a'], fly: 1 } }[SEASON];
 (() => {
   const cv = $('snow'), g = cv.getContext('2d');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let W, H, wind = 0, flakes = [], last = 0;
-  const size = () => {
-    W = cv.width = innerWidth; H = cv.height = innerHeight;
-    flakes = Array.from({ length: Math.min(90, Math.round((W * H) / 14000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * .8 + .2, p: Math.random() * 6.28, c: P.c[(Math.random() * P.c.length) | 0] }));
-  };
+  let W, H, mx = -999, my = -999;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
   size(); addEventListener('resize', size);
-  const COL = ['#ffffff', '#e8b64a', '#c8102e', '#5fd0a0', '#9cc8ff'];
-  const spawn = (x, y, n, v, life) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = Math.random() * v + v * .3; fx.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - v * .4, l: 1, d: 1 / life + Math.random() * .01, c: COL[(Math.random() * COL.length) | 0], r: Math.random() * 2 + 1.2 }); } };
-  fx.burst = (x, y) => spawn(x, y, 46, 4.2, 70);
-  addEventListener('pointermove', (e) => { wind = (e.clientX / W - .5) * 2; if (e.pointerType === 'mouse' && snowOn && e.timeStamp - last > 45) { last = e.timeStamp; spawn(e.clientX, e.clientY, 1, .6, 40); } });
-  (function loop(t) {
+  const spawn = (x, y, n, v, life) => { const c = [css('--acc'), css('--ink'), css('--idea'), css('--test'), css('--done')]; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = Math.random() * v + v * .3; fx.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - v * .4, l: 1, d: 1 / life + Math.random() * .01, c: c[(Math.random() * c.length) | 0], r: Math.random() * 4 + 3 }); } };
+  fx.burst = (x, y) => spawn(x, y, 40, 4.2, 70);
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; } });
+  document.addEventListener('pointerleave', () => { mx = my = -999; });
+  const STEP = 26, RAD = 150;
+  (function loop() {
     requestAnimationFrame(loop);
-    if (document.hidden || (!snowOn && !fx.sparks.length)) { if (!snowOn && cv.dataset.c !== '0') { g.clearRect(0, 0, W, H); cv.dataset.c = '0'; } return; }
+    if (document.hidden || (!snowOn && !fx.sparks.length)) { if (cv.dataset.c !== '0') { g.clearRect(0, 0, W, H); cv.dataset.c = '0'; } return; }
     cv.dataset.c = '1'; g.clearRect(0, 0, W, H);
-    if (snowOn) for (const f of flakes) {
-      g.fillStyle = f.c === '#fff' && document.documentElement.dataset.theme !== 'dark' ? '#a9b0dd' : f.c; g.beginPath();
-      if (P.fly) { f.y -= f.z * .35; f.x += Math.sin(t / 1200 + f.p) * .5 * f.z; if (f.y < -6) { f.y = H + 6; f.x = Math.random() * W; } g.globalAlpha = .2 + .8 * Math.abs(Math.sin(t / 900 + f.p)); g.arc(f.x, f.y, f.z * 2.2, 0, 6.283); g.fill(); continue; }
-      f.y += f.z * (P.leaf ? .8 : 1.1) + .3; f.x += Math.sin(t / 1500 + f.p) * (P.leaf ? .9 : .4) * f.z + wind * f.z * 1.2;
-      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; } if (f.x > W + 6) f.x = -6; if (f.x < -6) f.x = W + 6;
-      g.globalAlpha = .35 + f.z * .55;
-      if (P.leaf) g.ellipse(f.x, f.y, f.z * 4.6, f.z * 2.4, f.p + (t / 900) * f.z, 0, 6.283); else g.arc(f.x, f.y, f.z * 2.4, 0, 6.283);
-      g.fill();
+    if (snowOn && mx > -999) {
+      g.fillStyle = css('--acc');
+      const x0 = Math.max(0, Math.floor((mx - RAD) / STEP)), x1 = Math.ceil((mx + RAD) / STEP), y0 = Math.max(0, Math.floor((my - RAD) / STEP)), y1 = Math.ceil((my + RAD) / STEP);
+      for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+        const x = i * STEP, y = j * STEP, d = Math.hypot(x - mx, y - my); if (d > RAD) continue;
+        const k = 1 - d / RAD; g.globalAlpha = k * .55; const s2 = 1 + k * 2.2; g.fillRect(x - s2 / 2, y - s2 / 2, s2, s2);
+      }
     }
     fx.sparks = fx.sparks.filter((p) => p.l > 0);
     for (const p of fx.sparks) { p.x += p.vx; p.y += p.vy; p.vy += .07; p.vx *= .985; p.l -= p.d; g.globalAlpha = Math.max(p.l, 0); g.fillStyle = p.c; g.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); }
     g.globalAlpha = 1;
-  })(0);
+  })();
 })();

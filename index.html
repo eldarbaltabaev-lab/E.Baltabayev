@@ -3,16 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e8ebf7">
+<meta name="theme-color" content="#f1efe9">
 <meta name="description" content="Доска проектов E.Baltabayev: идеи, разработка, тестирование и готовые работы в реальном времени.">
 <title>Доска разработчика · E.Baltabayev</title>
 <meta property="og:title" content="Доска разработчика · E.Baltabayev"><meta property="og:description" content="Идеи, разработка, тестирование и готовые работы в реальном времени."><meta property="og:type" content="website"><meta name="twitter:card" content="summary">
 <script>try{var t=JSON.parse(localStorage.getItem('board.theme'));document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<!-- японский шрифт только для нужных иероглифов: в десятки раз легче полного набора -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700;900&display=swap&text=%E3%83%90%E3%83%AB%E4%BD%9C%E5%86%AC%E5%8D%AF%E5%A6%82%E5%AE%8C%E5%B8%AB%E5%BC%A5%E6%96%87%E6%9C%88%E6%A1%88%E6%A1%9C%E6%B0%B4%E7%84%A1%E7%94%9F%E7%9A%90%E7%9D%A6%E7%A5%9E%E7%A7%8B%E7%B7%91%E8%91%89%E8%A9%A6%E8%B3%80%E8%B5%B0%E9%95%B7%E9%9C%9C" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" type="image/png" href="favicon.png">
 </head>
@@ -54,80 +52,82 @@
 </defs></svg>
 <canvas id="snow" aria-hidden="true"></canvas>
 
-<aside class="side">
-<header>
-<div class="logo">
-<span class="logo-ic" data-sk aria-hidden="true">冬</span>
-<div><h1>E.Baltabayev</h1><p class="today" id="today"></p><span class="sync" id="sync" data-s="load" role="status">подключаюсь…</span></div>
+<header class="top">
+<div class="brand">
+<span class="mark" aria-hidden="true">EB</span>
+<div class="brand-t"><h1>E.Baltabayev</h1><p>Доска проектов</p></div>
 </div>
-<button class="btn primary" id="add-btn" onclick="openModal()" hidden><svg class="i"><use href="#i-plus"/></svg>Новый проект</button>
-<button class="btn primary" id="idea-btn" onclick="openIdea()"><svg class="i"><use href="#i-bulb"/></svg>Предложить идею</button>
+<div class="meta-line"><span class="today" id="today"></span><span class="sync" id="sync" data-s="load" role="status">подключаюсь…</span></div>
 <label class="search-w"><svg class="i"><use href="#i-search"/></svg>
-<input class="search" id="q" type="text" name="board-filter" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" readonly onfocus="this.removeAttribute('readonly')" placeholder="Поиск по проектам" aria-label="Поиск">
+<input class="search" id="q" type="text" name="board-filter" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" readonly onfocus="this.removeAttribute('readonly')" placeholder="Поиск" aria-label="Поиск">
 <kbd class="hint">/</kbd><button class="clr" id="fclr" onclick="clearFilter()" hidden title="Сбросить поиск" aria-label="Сбросить поиск"><svg class="i"><use href="#i-x"/></svg></button>
 </label>
 <div class="tools">
 <button class="ib" id="theme-btn" onclick="toggleTheme()" title="Тема" aria-label="Тёмная тема"><svg class="i"><use href="#i-moon"/></svg></button>
-<button class="ib" id="snow-btn" onclick="toggleSnow()" aria-pressed="false" title="Эффекты (S)" aria-label="Эффекты"><svg class="i"><use href="#i-sparkles"/></svg></button>
+<button class="ib" id="snow-btn" onclick="toggleSnow()" aria-pressed="false" title="Сетка под курсором (S)" aria-label="Эффекты"><svg class="i"><use href="#i-sparkles"/></svg></button>
 <button class="ib" id="sound-btn" onclick="toggleSound()" aria-pressed="true" title="Звук" aria-label="Звук"><svg class="i"><use href="#i-bell"/></svg></button>
 <button class="ib" onclick="openHelp()" title="Справка (?)" aria-label="Справка"><svg class="i"><use href="#i-help"/></svg></button>
-<span class="sep" data-admin hidden></span>
 <button class="ib" data-admin hidden onclick="openStats()" title="Статистика" aria-label="Статистика"><svg class="i"><use href="#i-chart"/></svg></button>
 <button class="ib" data-admin hidden onclick="exportData()" title="Скачать копию" aria-label="Скачать копию"><svg class="i"><use href="#i-download"/></svg></button>
 <label class="ib" data-admin hidden title="Загрузить копию" aria-label="Загрузить копию"><svg class="i"><use href="#i-upload"/></svg><input type="file" accept="application/json" hidden onchange="importData(this)"></label>
-<button class="ib auth" id="auth-btn" onclick="toggleAuth()" title="Вход для автора" aria-label="Вход для автора"><svg class="i"><use href="#i-login"/></svg></button>
+<button class="ib" id="auth-btn" onclick="toggleAuth()" title="Вход для автора" aria-label="Вход для автора"><svg class="i"><use href="#i-login"/></svg></button>
 </div>
+<button class="btn primary" id="add-btn" onclick="openModal()" hidden><svg class="i"><use href="#i-plus"/></svg>Новый проект</button>
+<button class="btn primary" id="idea-btn" onclick="openIdea()"><svg class="i"><use href="#i-plus"/></svg>Предложить идею</button>
 </header>
 
-<section class="kpi" aria-label="Показатели">
+<section class="hero" aria-label="Показатели">
+<div class="hero-t"><p class="eyebrow">Статус работ</p><h2 class="big">Что строится<br>прямо сейчас</h2></div>
+<div class="kpi">
 <div><span>Всего</span><b id="all-n">0</b></div>
 <div><span>В работе</span><b id="k-work">0</b></div>
 <div class="late"><span>Просрочено</span><b id="k-late">0</b></div>
 <div class="done"><span>Завершено</span><b id="done-n">0</b></div>
-<div class="prog"><div class="prog-t"><div class="prog-f" id="prog-f"></div></div><span class="prog-p" id="prog-p">0%</span></div>
+<div class="prog"><span>Готовность</span><b class="prog-p" id="prog-p">0%</b><div class="prog-t"><div class="prog-f" id="prog-f"></div></div></div>
+</div>
 </section>
 
 <nav class="chips" id="chips" aria-label="Фильтры">
-<p class="cap">Фильтры</p>
-<button data-f="all" aria-pressed="true"><svg class="i"><use href="#i-layers"/></svg>Все<em id="fc-all"></em></button>
-<button data-f="link" aria-pressed="false"><svg class="i"><use href="#i-link"/></svg>Со ссылкой<em id="fc-link"></em></button>
-<button data-f="guest" aria-pressed="false"><svg class="i"><use href="#i-users"/></svg>От гостей<em id="fc-guest"></em></button>
-<button data-f="high" aria-pressed="false"><svg class="i"><use href="#i-flag"/></svg>Высокий приоритет<em id="fc-high"></em></button>
-<button data-f="late" aria-pressed="false"><svg class="i"><use href="#i-alert"/></svg>Просрочено<em id="fc-late"></em></button>
-<p class="cap">Вид</p>
+<div class="tabs">
+<button data-f="all" aria-pressed="true">Все<em id="fc-all"></em></button>
+<button data-f="link" aria-pressed="false">Со ссылкой<em id="fc-link"></em></button>
+<button data-f="guest" aria-pressed="false">От гостей<em id="fc-guest"></em></button>
+<button data-f="high" aria-pressed="false">Высокий приоритет<em id="fc-high"></em></button>
+<button data-f="late" aria-pressed="false">Просрочено<em id="fc-late"></em></button>
+</div>
+<div class="view">
 <div class="seg" role="group" aria-label="Вид">
 <button data-v="board" aria-pressed="true"><svg class="i"><use href="#i-board"/></svg>Доска</button>
 <button data-v="time" aria-pressed="false"><svg class="i"><use href="#i-list"/></svg>Хронология</button>
 </div>
 <label class="sort-w"><svg class="i"><use href="#i-sort"/></svg><select id="sort-sel" aria-label="Сортировка"></select></label>
+</div>
 </nav>
-
-</aside>
 
 <p class="fnote" id="fnote" hidden>По этому запросу ничего не найдено. <button class="link-btn" onclick="clearFilter();setMode('all')">Сбросить фильтры</button></p>
 
 <main class="board">
 <div class="column" data-status="idea" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
-<div class="column-header"><span><i class="kj">案</i>Идеи</span><span class="count" id="count-idea">0</span></div>
+<div class="column-header"><span><i class="kj">01</i>Идеи</span><span class="count" id="count-idea">0</span></div>
 <div class="cards-container" id="list-idea"></div>
 </div>
 <div class="column" data-status="dev" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
-<div class="column-header"><span><i class="kj">作</i>В разработке</span><span class="count" id="count-dev">0</span></div>
+<div class="column-header"><span><i class="kj">02</i>В разработке</span><span class="count" id="count-dev">0</span></div>
 <div class="cards-container" id="list-dev"></div>
 </div>
 <div class="column" data-status="test" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
-<div class="column-header"><span><i class="kj">試</i>Тестирование</span><span class="count" id="count-test">0</span></div>
+<div class="column-header"><span><i class="kj">03</i>Тестирование</span><span class="count" id="count-test">0</span></div>
 <div class="cards-container" id="list-test"></div>
 </div>
 <div class="column" data-status="done" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
-<div class="column-header"><span><i class="kj">完</i>Готово</span><span class="count" id="count-done">0</span></div>
+<div class="column-header"><span><i class="kj">04</i>Готово</span><span class="count" id="count-done">0</span></div>
 <div class="cards-container" id="list-done"></div>
 </div>
 </main>
 
 <section id="timeline" class="timeline" aria-label="Хронология"></section>
 
-<footer class="foot"><span data-sk>冬</span> E.Baltabayev · <span id="yr"></span> · <span id="foot-t"></span> <i class="hanko" aria-hidden="true">バル</i></footer>
+<footer class="foot"><span>© <span id="yr"></span> E.Baltabayev</span><span id="foot-t"></span><span>Обновляется в реальном времени</span></footer>
 
 <div class="modal-overlay" id="modal-card"><div class="modal"><div id="card-body"></div></div></div>
 
@@ -143,10 +143,10 @@
 <div class="help">
 <h3>Колонки</h3>
 <ul class="legend">
-<li><i class="kj k-idea">案</i><span><b>Идеи</b>: только задумано</span></li>
-<li><i class="kj k-dev">作</i><span><b>В разработке</b>: идёт работа</span></li>
-<li><i class="kj k-test">試</i><span><b>Тестирование</b>: проверяется</span></li>
-<li><i class="kj k-done">完</i><span><b>Готово</b>: завершено</span></li>
+<li><i class="kj k-idea">01</i><span><b>Идеи</b>: только задумано</span></li>
+<li><i class="kj k-dev">02</i><span><b>В разработке</b>: идёт работа</span></li>
+<li><i class="kj k-test">03</i><span><b>Тестирование</b>: проверяется</span></li>
+<li><i class="kj k-done">04</i><span><b>Готово</b>: завершено</span></li>
 </ul>
 <h3>Для гостей</h3><p>Нажмите на карточку, чтобы открыть подробности и оставить комментарий. Идею можно отправить кнопкой «Предложить идею», она появится после проверки. За идеи голосуют кнопкой со стрелкой, один раз с устройства. «Поделиться» копирует ссылку на карточку.</p>
 <h3>Для администратора</h3><p>После входа можно создавать, править и удалять проекты, перетаскивать карточки между колонками (или кнопкой со стрелкой на карточке) и одобрять идеи гостей. В панели слева есть статистика, выгрузка и загрузка резервной копии.</p>
@@ -182,7 +182,7 @@
 
 <div class="modal-overlay" id="modal-stats"><div class="modal wide"><h2>Статистика</h2><div id="stats-body"></div><div class="modal-actions"><button class="btn" onclick="this.closest('.modal-overlay').classList.remove('open')">Закрыть</button></div></div></div>
 
-<div class="modal-overlay" id="modal-ny"><div class="modal ny"><i class="hanko big">賀</i><h2>С Новым годом!</h2><p>Пусть в новом году колонка «Готово» растёт быстрее остальных.</p><div class="modal-actions"><button class="btn" onclick="this.closest('.modal-overlay').classList.remove('open')">Спасибо!</button></div></div></div>
+<div class="modal-overlay" id="modal-ny"><div class="modal ny"><b class="ny-y" id="ny-y"></b><h2>С Новым годом!</h2><p>Пусть в новом году колонка «Готово» растёт быстрее остальных.</p><div class="modal-actions"><button class="btn" onclick="this.closest('.modal-overlay').classList.remove('open')">Спасибо!</button></div></div></div>
 
 <div class="modal-overlay" id="modal-auth">
 <div class="modal">
