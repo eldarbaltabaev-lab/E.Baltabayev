@@ -7,7 +7,7 @@
 <meta name="description" content="Доска проектов E.Baltabayev: идеи, разработка, тестирование и готовые работы в реальном времени.">
 <title>Доска разработчика · E.Baltabayev</title>
 <meta property="og:title" content="Доска разработчика · E.Baltabayev"><meta property="og:description" content="Идеи, разработка, тестирование и готовые работы в реальном времени."><meta property="og:type" content="website"><meta name="twitter:card" content="summary">
-<script>try{var t=JSON.parse(localStorage.getItem('board.theme'));document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<script>try{var t=JSON.parse(localStorage.getItem('board.theme'));document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.skin=JSON.parse(localStorage.getItem('board.skin'))||'brief'}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -48,6 +48,7 @@
 <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
 <symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/><circle cx="17" cy="11" r="1"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
 </defs></svg>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -63,6 +64,14 @@
 <kbd class="hint">/</kbd><button class="clr" id="fclr" onclick="clearFilter()" hidden title="Сбросить поиск" aria-label="Сбросить поиск"><svg class="i"><use href="#i-x"/></svg></button>
 </label>
 <div class="tools">
+<div class="skin-w"><button class="ib" id="skin-btn" onclick="toggleSkinMenu()" aria-haspopup="true" aria-expanded="false" title="Оформление" aria-label="Оформление"><svg class="i"><use href="#i-palette"/></svg></button>
+<div class="skin-menu" id="skin-menu" role="menu" hidden>
+<p class="skin-cap">Оформление</p>
+<button role="menuitemradio" data-skin="brief"><i style="--a:#e4580e;--b:#141413"></i><span><b>Бриф</b>Оранжевый, как сейчас</span></button>
+<button role="menuitemradio" data-skin="blue"><i style="--a:#1d4ed8;--b:#0f1b2d"></i><span><b>Деловой</b>Корпоративный синий</span></button>
+<button role="menuitemradio" data-skin="report"><i style="--a:#9f1d2c;--b:#1a1a1a"></i><span><b>Отчёт</b>Бордовый, без моноширинного</span></button>
+<button role="menuitemradio" data-skin="navy"><i style="--a:#b8892f;--b:#0f1b2d"></i><span><b>Премиум</b>Тёмно-синий и золото</span></button>
+</div></div>
 <button class="ib" id="theme-btn" onclick="toggleTheme()" title="Тема" aria-label="Тёмная тема"><svg class="i"><use href="#i-moon"/></svg></button>
 <button class="ib" id="snow-btn" onclick="toggleSnow()" aria-pressed="false" title="Сетка под курсором (S)" aria-label="Эффекты"><svg class="i"><use href="#i-sparkles"/></svg></button>
 <button class="ib" id="sound-btn" onclick="toggleSound()" aria-pressed="true" title="Звук" aria-label="Звук"><svg class="i"><use href="#i-bell"/></svg></button>

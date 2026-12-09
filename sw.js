@@ -1,5 +1,5 @@
 // Сеть в приоритете, без сети отдаём сохранённую копию. При смене версии старый кэш удаляется.
-const C = 'board-v3';
+const C = 'board-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => clients.claim())

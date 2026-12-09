@@ -276,6 +276,18 @@ const applyTheme = () => {
 };
 window.toggleTheme = () => { store.set('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyTheme(); };
 darkMq.addEventListener('change', applyTheme); applyTheme();
+// Оформление: четыре палитры одного стиля, выбор запоминается
+const SKINS = ['brief', 'blue', 'report', 'navy'];
+const applySkin = () => {
+  const k = SKINS.includes(store.get('skin', 'brief')) ? store.get('skin', 'brief') : 'brief';
+  document.documentElement.dataset.skin = k;
+  document.querySelectorAll('#skin-menu [data-skin]').forEach((b) => b.setAttribute('aria-checked', b.dataset.skin === k));
+};
+const skinMenu = (show) => { $('skin-menu').hidden = !show; $('skin-btn').setAttribute('aria-expanded', show); };
+window.toggleSkinMenu = () => skinMenu($('skin-menu').hidden);
+$('skin-menu').addEventListener('click', (e) => { const b = e.target.closest('[data-skin]'); if (!b) return; store.set('skin', b.dataset.skin); applySkin(); skinMenu(false); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.skin-w')) skinMenu(false); });
+applySkin();
 const applySound = () => { $('sound-btn').innerHTML = ic(soundOn ? 'bell' : 'bell-off'); $('sound-btn').setAttribute('aria-pressed', soundOn); };
 window.toggleSound = () => { soundOn = !soundOn; store.set('sound', soundOn); applySound(); bell(); }; applySound();
 function bell() { // колокольчик из трёх тонов
@@ -386,7 +398,7 @@ window.login = async () => {
 $('auth-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') window.login(); });
 document.addEventListener('click', (e) => { if (e.target.classList && e.target.classList.contains('modal-overlay')) e.target.classList.remove('open'); clearHash(); });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { document.querySelectorAll('.modal-overlay.open').forEach((m) => m.classList.remove('open')); document.activeElement?.blur(); clearHash(); return; }
+  if (e.key === 'Escape') { skinMenu(false); document.querySelectorAll('.modal-overlay.open').forEach((m) => m.classList.remove('open')); document.activeElement?.blur(); clearHash(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
   const k = e.key.toLowerCase();
   if (e.key === '/') { e.preventDefault(); $('q').removeAttribute('readonly'); $('q').focus(); }
