@@ -18,24 +18,25 @@ const KANJI = { idea: '案', dev: '作', test: '試', done: '完' };
 const LABEL = { idea: 'Идея', dev: 'В разработке', test: 'Тестирование', done: 'Готово' };
 const VERD = { accepted: 'Принято', planned: 'В планах', declined: 'Отклонено' };
 const PRIO = { low: 'Низкий', med: 'Средний', high: 'Высокий', crit: 'Критический' }, PW = { crit: 0, high: 1, med: 2, low: 3 };
-const SORTS = { manual: '↕ Мой порядок', new: '↓ Сначала новые', top: '▲ Популярные', prio: '⚑ По приоритету' };
+const SORTS = { manual: 'Мой порядок', new: 'Сначала новые', top: 'Популярные', prio: 'По приоритету' };
 const GUEST = 'Предложено посетителем сайта';
 const store = { get(k, d) { try { const v = localStorage.getItem('board.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('board.' + k, JSON.stringify(v)); } catch {} } };
 const DEV = store.get('dev', null) || (() => { const v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store.set('dev', v); return v; })();
 
 let isAdmin = false, loaded = false, tasks = [], suggestions = [], comm = {}, votes = {}, mine = new Set(), pendingDel = new Set();
 let openId = null, editingId = null, draggedId = null, filter = '', unsubCm = null, unsubSug = null;
-let mode = store.get('mode', 'all'), sort = store.get('sort', 'manual'), view = store.get('view', 'board'), soundOn = store.get('sound', true), cardsDark = store.get('cards', false);
+let mode = store.get('mode', 'all'), sort = store.get('sort', 'manual'), view = store.get('view', 'board'), soundOn = store.get('sound', true);
 
 // ── Помощники ──
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (n, c = '') => `<svg class="i${c ? ' ' + c : ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const safeUrl = (u = '') => (/^https?:\/\//i.test(u) ? u : '');
 const isGuest = (t) => t.source === 'guest' || t.desc === GUEST;
 const key = (t) => t.order ?? t.createdAt ?? 0, dayN = (ts) => Math.floor((Date.now() - ts) / 864e5);
 const statusPatch = (s) => ({ status: s, updatedAt: Date.now(), history: arrayUnion({ s, t: Date.now() }) });
 const statusSince = (t) => ((t.history || []).slice(-1)[0] || {}).t || t.updatedAt || t.createdAt;
 const isLate = (t) => t.due && t.status !== 'done' && new Date(t.due + 'T23:59:59') < Date.now();
-const dueTag = (t) => (t.due ? `<span class="tag ${isLate(t) ? 'late' : ''}">⏱ ${new Date(t.due).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}</span>` : '');
+const dueTag = (t) => (t.due ? `<span class="tag ${isLate(t) ? 'late' : ''}">${ic('clock')}${new Date(t.due).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}</span>` : '');
 const ago = (ts) => {
   if (!ts) return ''; const m = Math.floor((Date.now() - ts) / 6e4);
   if (m < 1) return 'только что'; if (m < 60) return m + ' мин. назад';
@@ -55,7 +56,7 @@ function toast(text, bad, act) {
   requestAnimationFrame(() => t.classList.add('show'));
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), act ? 6000 : 3800);
 }
-function setSync(s) { const el = $('sync'); el.dataset.s = s; el.textContent = { ok: '● на связи', cache: '● из кэша', off: '● нет сети', load: '● подключаюсь…' }[s]; }
+function setSync(s) { const el = $('sync'); el.dataset.s = s; el.textContent = { ok: 'на связи', cache: 'из кэша', off: 'нет сети', load: 'подключаюсь…' }[s]; }
 addEventListener('offline', () => setSync('off')); addEventListener('online', () => setSync(loaded ? 'ok' : 'load'));
 if (!navigator.onLine) setSync('off');
 
@@ -108,14 +109,14 @@ function cardHTML(t) {
   const badge = dayN(t.createdAt) < 3 ? '<span class="tag new">Новое</span>' : upd && dayN(upd) < 7 ? `<span class="tag upd">Обновлено ${ago(upd)}</span>` : '';
   const since = t.status === 'dev' ? dayN(statusSince(t)) : -1, nc = (comm[t.id] || []).filter((c) => c.approved).length;
   return `${shot ? `<img class="shot" src="${esc(shot)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
-${isAdmin ? `<div class="card-actions">${next ? `<button onclick="moveTask('${t.id}')" title="Дальше" aria-label="Передвинуть дальше">➜</button>` : ''}<button onclick="openEditModal('${t.id}')" title="Редактировать" aria-label="Редактировать">✎</button><button class="delete-btn" onclick="deleteTask('${t.id}')" title="Удалить" aria-label="Удалить">✕</button></div>` : ''}
+${isAdmin ? `<div class="card-actions">${next ? `<button onclick="moveTask('${t.id}')" title="Дальше" aria-label="Передвинуть дальше">${ic('arrow')}</button>` : ''}<button onclick="openEditModal('${t.id}')" title="Редактировать" aria-label="Редактировать">${ic('pencil')}</button><button class="delete-btn" onclick="deleteTask('${t.id}')" title="Удалить" aria-label="Удалить">${ic('trash')}</button></div>` : ''}
 <div class="card-key"><i class="pr p-${p}" title="${PRIO[p]}"></i>TASK-${t.id.slice(0, 4).toUpperCase()}</div>
 <div class="card-title">${esc(t.title)}</div>
 <div class="card-desc">${guest ? '' : esc(t.desc)}</div>
 ${(t.tags || []).length ? `<div>${t.tags.map((g) => `<button class="ptag" data-tag="${esc(g)}">#${esc(g)}</button>`).join('')}</div>` : ''}
-<div class="card-meta"><time title="${esc(fullDate(t.createdAt))}">${ago(t.createdAt)}</time>${badge}${dueTag(t)}${guest ? '<span class="tag">от посетителя</span>' : ''}${t.verdict ? `<span class="tag verd-${t.verdict}">${VERD[t.verdict]}</span>` : ''}${nc ? `<span>💬 ${nc}</span>` : ''}${since >= 1 ? `<span>в работе ${since} дн.</span>` : ''}${t.status === 'idea' ? `<button class="vote" data-vote="${t.id}" aria-pressed="${mine.has(t.id)}" title="Поддержать идею">▲ ${votes[t.id] || 0}</button>` : ''}</div>
+<div class="card-meta"><time title="${esc(fullDate(t.createdAt))}">${ago(t.createdAt)}</time>${badge}${dueTag(t)}${guest ? '<span class="tag">от посетителя</span>' : ''}${t.verdict ? `<span class="tag verd-${t.verdict}">${VERD[t.verdict]}</span>` : ''}${nc ? `<span class="mi" title="Комментарии">${ic('message')}${nc}</span>` : ''}${since >= 1 ? `<span>в работе ${since} дн.</span>` : ''}${t.status === 'idea' ? `<button class="vote" data-vote="${t.id}" aria-pressed="${mine.has(t.id)}" title="Поддержать идею">${ic('up')}${votes[t.id] || 0}</button>` : ''}</div>
 <i class="stamp" aria-hidden="true">${KANJI[t.status]}</i>
-${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="card-link" data-track="${t.id}">🔗 Открыть проект</a>` : ''}`;
+${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="card-link" data-track="${t.id}">${ic('external')}Открыть проект</a>` : ''}`;
 }
 
 function render() {
@@ -139,7 +140,13 @@ function render() {
     card.innerHTML = cardHTML(t);
     $('list-' + t.status).append(card);
   });
-  STATUSES.forEach((s) => { $('count-' + s).textContent = counts[s]; });
+  STATUSES.forEach((s) => {
+    $('count-' + s).textContent = counts[s];
+    const l = $('list-' + s); if (!l.children.length) l.innerHTML = `<div class="empty">${counts[s] ? 'Нет совпадений' : isAdmin ? 'Перетащите карточку сюда' : 'Пока пусто'}</div>`;
+  });
+  const live = tasks.filter((t) => !pendingDel.has(t.id) && STATUSES.includes(t.status));
+  const fc = { all: live.length, link: live.filter((t) => safeUrl(t.url)).length, guest: live.filter(isGuest).length, high: live.filter((t) => ['high', 'crit'].includes(t.prio)).length, late: live.filter(isLate).length };
+  Object.keys(fc).forEach((k) => { $('fc-' + k).textContent = fc[k] || ''; });
   const all = STATUSES.reduce((n, s) => n + counts[s], 0), pct = all ? Math.round((counts.done / all) * 100) : 0;
   $('done-n').textContent = counts.done; $('all-n').textContent = all;
   $('k-work').textContent = counts.dev + counts.test; $('k-late').textContent = tasks.filter(isLate).length;
@@ -168,14 +175,16 @@ $('q').addEventListener('input', (e) => {
 window.clearFilter = () => { filter = ''; $('q').value = ''; $('fclr').hidden = true; render(); };
 function syncChips() {
   document.querySelectorAll('#chips [data-f]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === mode));
-  $('sort-btn').textContent = SORTS[sort]; document.body.dataset.view = view; $('view-btn').textContent = view === 'board' ? '☰ Хронология' : '▦ Доска';
+  document.querySelectorAll('#chips [data-v]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view));
+  $('sort-sel').value = sort; document.body.dataset.view = view;
 }
+$('sort-sel').innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+$('sort-sel').addEventListener('change', (e) => { sort = e.target.value; store.set('sort', sort); syncChips(); render(); });
+window.setMode = (m) => { mode = m; store.set('mode', mode); syncChips(); render(); };
 $('chips').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'view-btn') { view = view === 'board' ? 'time' : 'board'; store.set('view', view); }
-  else if (b.dataset.f) { mode = b.dataset.f; store.set('mode', mode); }
-  else { const o = Object.keys(SORTS); sort = o[(o.indexOf(sort) + 1) % o.length]; store.set('sort', sort); }
-  syncChips(); render();
+  if (b.dataset.v) { view = b.dataset.v; store.set('view', view); syncChips(); render(); }
+  else if (b.dataset.f) setMode(b.dataset.f);
 });
 syncChips();
 
@@ -192,7 +201,7 @@ window.openCard = (id) => {
   const t = tasks.find((x) => x.id === id); if (!t) return;
   const url = safeUrl(t.url), shot = safeUrl(t.shot), p = t.prio || 'med';
   const hist = (t.history || []).length ? [...t.history].reverse() : [{ s: t.status, t: t.createdAt }];
-  $('card-body').innerHTML = `
+  $('card-body').innerHTML = `<button class="x-close" onclick="closeCard()" title="Закрыть (Esc)" aria-label="Закрыть">${ic('x')}</button>
 ${shot ? `<img class="dt-shot" src="${esc(shot)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
 <div class="dt-top"><i class="stamp big">${KANJI[t.status] || ''}</i><div><h2>${esc(t.title)}</h2><p class="dt-st">${LABEL[t.status] || ''} · ${ago(statusSince(t))} · приоритет: ${PRIO[p]}${t.due ? ' · срок ' + new Date(t.due).toLocaleDateString('ru-RU') : ''}</p></div></div>
 <p class="dt-desc">${isGuest(t) ? 'Идея от посетителя сайта.' : esc(t.desc) || 'Описания пока нет.'}</p>
@@ -202,11 +211,10 @@ ${(t.tags || []).length ? `<p>${t.tags.map((g) => `<span class="tag">#${esc(g)}<
 <h3 class="dt-h">Обсуждение</h3><div id="cm-list"></div>
 <div class="cm-form">${isAdmin ? '' : '<input id="cm-name" maxlength="30" placeholder="Имя (необязательно)">'}<textarea id="cm-text" rows="2" maxlength="300" placeholder="${isAdmin ? 'Ответ от автора…' : 'Ваш комментарий…'}"></textarea></div>
 <div class="modal-actions">
-<button class="btn ghost" onclick="copyCard('${t.id}')">Поделиться</button>
-${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-track="${t.id}">Открыть проект</a>` : ''}
-${isAdmin ? `<button class="btn ghost" onclick="closeCard();openEditModal('${t.id}')">Редактировать</button>` : ''}
-<button class="btn" onclick="sendComment()">Отправить</button>
-<button class="btn ghost" onclick="closeCard()">Закрыть</button></div>`;
+<button class="btn ghost" onclick="copyCard('${t.id}')">${ic('share')}Поделиться</button>
+${url ? `<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener" data-track="${t.id}">${ic('external')}Открыть проект</a>` : ''}
+${isAdmin ? `<button class="btn ghost" onclick="closeCard();openEditModal('${t.id}')">${ic('pencil')}Редактировать</button>` : ''}
+<span class="grow"></span><button class="btn" onclick="sendComment()">${ic('send')}Отправить</button></div>`;
   open('modal-card'); history.replaceState(null, '', '#project=' + id); openId = id; renderComments(); track(id, 'view');
 };
 function renderComments() {
@@ -257,19 +265,27 @@ document.addEventListener('pointerdown', (e) => {
 const MONTHS = ['睦月', '如月', '弥生', '卯月', '皐月', '水無月', '文月', '葉月', '長月', '神無月', '霜月', '師走'];
 const setToday = () => { const d = new Date(); $('today').textContent = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + MONTHS[d.getMonth()]; };
 const SEASONS = {
-  winter: { k: '冬', i: '❄', f: 'снег идёт, проекты растут', bg: '#0a1030' }, spring: { k: '桜', i: '🌸', f: 'лепестки летят, проекты цветут', bg: '#2a1f4a' },
-  summer: { k: '緑', i: '✨', f: 'светлячки в траве, проекты зреют', bg: '#0a2a3c' }, autumn: { k: '秋', i: '🍁', f: 'листья падают, проекты зреют', bg: '#26121f' },
+  winter: { k: '冬', f: 'снег идёт, проекты растут' }, spring: { k: '桜', f: 'лепестки летят, проекты цветут' },
+  summer: { k: '緑', f: 'светлячки в траве, проекты зреют' }, autumn: { k: '秋', f: 'листья падают, проекты зреют' },
 };
 const qs = new URLSearchParams(location.search).get('season');
 const SEASON = SEASONS[qs] ? qs : ((m) => (m === 11 || m < 2 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn'))(new Date().getMonth());
 const SS = SEASONS[SEASON];
 document.documentElement.dataset.season = SEASON; 
-document.querySelectorAll('[data-sk]').forEach((el) => { el.textContent = SS.k; }); $('foot-t').textContent = SS.f; $('snow-btn').textContent = SS.i;
+document.querySelectorAll('[data-sk]').forEach((el) => { el.textContent = SS.k; }); $('foot-t').textContent = SS.f;
 setToday(); setInterval(setToday, 6e4); $('yr').textContent = new Date().getFullYear();
 
-const applyCards = () => { document.documentElement.dataset.cards = cardsDark ? 'dark' : 'light'; $('cards-btn').setAttribute('aria-pressed', cardsDark); };
-window.toggleCards = () => { cardsDark = !cardsDark; store.set('cards', cardsDark); applyCards(); }; applyCards();
-const applySound = () => { $('sound-btn').textContent = soundOn ? '🔔' : '🔕'; };
+// Тема: по умолчанию как в системе, выбор пользователя запоминается
+const darkMq = matchMedia('(prefers-color-scheme: dark)');
+const applyTheme = () => {
+  const t = store.get('theme', null) || (darkMq.matches ? 'dark' : 'light'), dark = t === 'dark';
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0c0f2a' : '#e8ebf7';
+  $('theme-btn').innerHTML = ic(dark ? 'sun' : 'moon'); $('theme-btn').title = dark ? 'Светлая тема (T)' : 'Тёмная тема (T)'; $('theme-btn').setAttribute('aria-label', $('theme-btn').title);
+};
+window.toggleTheme = () => { store.set('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyTheme(); };
+darkMq.addEventListener('change', applyTheme); applyTheme();
+const applySound = () => { $('sound-btn').innerHTML = ic(soundOn ? 'bell' : 'bell-off'); $('sound-btn').setAttribute('aria-pressed', soundOn); };
 window.toggleSound = () => { soundOn = !soundOn; store.set('sound', soundOn); applySound(); bell(); }; applySound();
 function bell() { // колокольчик из трёх тонов
   if (!soundOn) return;
@@ -364,12 +380,13 @@ window.openStats = async () => {
   try {
     const r = {}; (await getDocs(eventsC)).forEach((d) => { const e = d.data(), x = (r[e.task] ||= { v: 0, c: 0, u: new Set() }); e.type === 'view' ? x.v++ : x.c++; x.u.add(e.dev); });
     const rows = tasks.map((t) => ({ t, x: r[t.id] || { v: 0, c: 0, u: new Set() } })).sort((a, b) => b.x.v - a.x.v);
-    b.innerHTML = `<table class="st"><tr><th>Проект</th><th>Просм.</th><th>Людей</th><th>Клики</th><th>▲</th></tr>${rows.map(({ t, x }) => `<tr><td>${esc((t.title || '').slice(0, 40))}</td><td>${x.v}</td><td>${x.u.size}</td><td>${x.c}</td><td>${votes[t.id] || 0}</td></tr>`).join('')}</table>`;
+    b.innerHTML = `<table class="st"><tr><th>Проект</th><th>Просм.</th><th>Людей</th><th>Клики</th><th>Голоса</th></tr>${rows.map(({ t, x }) => `<tr><td>${esc((t.title || '').slice(0, 40))}</td><td>${x.v}</td><td>${x.u.size}</td><td>${x.c}</td><td>${votes[t.id] || 0}</td></tr>`).join('')}</table>`;
   } catch (e) { b.textContent = 'Ошибка: ' + e.message; }
 };
 
 // ── Вход ──
 window.toggleAuth = () => { if (isAdmin) signOut(auth).then(() => toast('Вы вышли из режима администратора')); else { open('modal-auth'); $('auth-email').focus(); } };
+window.openIdea = () => { open('modal-idea'); $('guest-idea-input').focus(); }; window.closeIdea = () => shut('modal-idea');
 window.closeAuthModal = () => shut('modal-auth');
 window.login = async () => {
   try { await signInWithEmailAndPassword(auth, $('auth-email').value, $('auth-pass').value); closeAuthModal(); $('auth-email').value = ''; $('auth-pass').value = ''; toast('Добро пожаловать, администратор'); }
@@ -378,17 +395,18 @@ window.login = async () => {
 $('auth-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') window.login(); });
 document.addEventListener('click', (e) => { if (e.target.classList && e.target.classList.contains('modal-overlay')) e.target.classList.remove('open'); clearHash(); });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { document.querySelectorAll('.modal-overlay.open').forEach((m) => m.classList.remove('open')); clearHash(); return; }
+  if (e.key === 'Escape') { document.querySelectorAll('.modal-overlay.open').forEach((m) => m.classList.remove('open')); document.activeElement?.blur(); clearHash(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
   const k = e.key.toLowerCase();
   if (e.key === '/') { e.preventDefault(); $('q').removeAttribute('readonly'); $('q').focus(); }
   else if (e.key === '?') openHelp();
   else if ((k === 'n' || k === 'т') && isAdmin) openModal();
   else if (k === 's' || k === 'ы') toggleSnow();
+  else if (k === 't' || k === 'е') toggleTheme();
 });
 onAuthStateChanged(auth, (user) => {
-  isAdmin = !!user; $('auth-btn').textContent = isAdmin ? 'Выйти' : 'Войти'; $('add-btn').style.display = isAdmin ? '' : 'none';
-  $('guest-idea-section').hidden = isAdmin; document.querySelectorAll('[data-admin]').forEach((el) => { el.hidden = !isAdmin; });
+  isAdmin = !!user; $('auth-btn').innerHTML = ic(isAdmin ? 'logout' : 'login'); $('auth-btn').title = isAdmin ? 'Выйти' : 'Вход для автора'; $('auth-btn').setAttribute('aria-label', $('auth-btn').title);
+  $('add-btn').hidden = !isAdmin; $('idea-btn').hidden = isAdmin; document.querySelectorAll('[data-admin]').forEach((el) => { el.hidden = !isAdmin; });
   if (unsubSug) { unsubSug(); unsubSug = null; } suggestions = []; subComments();
   if (isAdmin) unsubSug = onSnapshot(sugC, (s) => { suggestions = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.createdAt - b.createdAt); render(); }, console.error);
   render();
@@ -399,7 +417,7 @@ window.submitGuestIdea = async () => {
   const idea = $('guest-idea-input').value.trim().slice(0, 280);
   if (!idea) return toast('Напишите вашу идею', true);
   if (Date.now() - store.get('lastIdea', 0) < 3e4) return toast('Подождите полминуты перед следующей идеей', true);
-  try { await addDoc(sugC, { title: idea, createdAt: Date.now(), source: 'guest' }); store.set('lastIdea', Date.now()); $('guest-idea-input').value = ''; toast('Спасибо! Идея появится после проверки'); }
+  try { await addDoc(sugC, { title: idea, createdAt: Date.now(), source: 'guest' }); store.set('lastIdea', Date.now()); $('guest-idea-input').value = ''; closeIdea(); toast('Спасибо! Идея появится после проверки'); }
   catch (e) { toast('Ошибка при отправке: ' + e.message, true); }
 };
 window.approveIdea = async (id) => {
@@ -433,7 +451,7 @@ const P = { winter: { c: ['#fff'] }, autumn: { c: ['#e0412f', '#e8892a', '#d8b25
     if (document.hidden || (!snowOn && !fx.sparks.length)) { if (!snowOn && cv.dataset.c !== '0') { g.clearRect(0, 0, W, H); cv.dataset.c = '0'; } return; }
     cv.dataset.c = '1'; g.clearRect(0, 0, W, H);
     if (snowOn) for (const f of flakes) {
-      g.fillStyle = f.c; g.beginPath();
+      g.fillStyle = f.c === '#fff' && document.documentElement.dataset.theme !== 'dark' ? '#a9b0dd' : f.c; g.beginPath();
       if (P.fly) { f.y -= f.z * .35; f.x += Math.sin(t / 1200 + f.p) * .5 * f.z; if (f.y < -6) { f.y = H + 6; f.x = Math.random() * W; } g.globalAlpha = .2 + .8 * Math.abs(Math.sin(t / 900 + f.p)); g.arc(f.x, f.y, f.z * 2.2, 0, 6.283); g.fill(); continue; }
       f.y += f.z * (P.leaf ? .8 : 1.1) + .3; f.x += Math.sin(t / 1500 + f.p) * (P.leaf ? .9 : .4) * f.z + wind * f.z * 1.2;
       if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; } if (f.x > W + 6) f.x = -6; if (f.x < -6) f.x = W + 6;

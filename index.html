@@ -7,47 +7,104 @@
 <meta name="description" content="Доска проектов E.Baltabayev: идеи, разработка, тестирование и готовые работы в реальном времени.">
 <title>Доска разработчика · E.Baltabayev</title>
 <meta property="og:title" content="Доска разработчика · E.Baltabayev"><meta property="og:description" content="Идеи, разработка, тестирование и готовые работы в реальном времени."><meta property="og:type" content="website"><meta name="twitter:card" content="summary">
+<script>try{var t=JSON.parse(localStorage.getItem('board.theme'));document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&family=Unbounded:wght@500;700&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<!-- японский шрифт только для нужных иероглифов: в десятки раз легче полного набора -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700;900&display=swap&text=%E3%83%90%E3%83%AB%E4%BD%9C%E5%86%AC%E5%8D%AF%E5%A6%82%E5%AE%8C%E5%B8%AB%E5%BC%A5%E6%96%87%E6%9C%88%E6%A1%88%E6%A1%9C%E6%B0%B4%E7%84%A1%E7%94%9F%E7%9A%90%E7%9D%A6%E7%A5%9E%E7%A7%8B%E7%B7%91%E8%91%89%E8%A9%A6%E8%B3%80%E8%B5%B0%E9%95%B7%E9%9C%9C" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" type="image/png" href="favicon.png">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3.5 12.8 8.2 17.5 10 12.8 11.8 11 16.5 9.2 11.8 4.5 10 9.2 8.2z"/><path d="M19 15v5M16.5 17.5h5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 9.5-4.9M18 8c0 7 3 9 3 9H9M6 11c-.4 4.3-3 6-3 6h3"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0M3 3l18 18"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-9"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></symbol>
+<symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+</defs></svg>
 <canvas id="snow" aria-hidden="true"></canvas>
 
+<aside class="side">
 <header>
 <div class="logo">
 <span class="logo-ic" data-sk aria-hidden="true">冬</span>
-<div><h1>E.Baltabayev</h1><p class="sub">доска проектов</p><p class="today" id="today"></p></div>
+<div><h1>E.Baltabayev</h1><p class="today" id="today"></p><span class="sync" id="sync" data-s="load" role="status">подключаюсь…</span></div>
 </div>
+<button class="btn primary" id="add-btn" onclick="openModal()" hidden><svg class="i"><use href="#i-plus"/></svg>Новый проект</button>
+<button class="btn primary" id="idea-btn" onclick="openIdea()"><svg class="i"><use href="#i-bulb"/></svg>Предложить идею</button>
+<label class="search-w"><svg class="i"><use href="#i-search"/></svg>
+<input class="search" id="q" type="text" name="board-filter" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" readonly onfocus="this.removeAttribute('readonly')" placeholder="Поиск по проектам" aria-label="Поиск">
+<kbd class="hint">/</kbd><button class="clr" id="fclr" onclick="clearFilter()" hidden title="Сбросить поиск" aria-label="Сбросить поиск"><svg class="i"><use href="#i-x"/></svg></button>
+</label>
 <div class="tools">
-<span class="sync" id="sync" data-s="load" role="status">● подключаюсь…</span>
-<input class="search" id="q" type="text" name="board-filter" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" readonly onfocus="this.removeAttribute('readonly')" placeholder="Поиск по проектам…" aria-label="Поиск">
-<button class="btn ghost" id="fclr" onclick="clearFilter()" hidden>✕ Сбросить поиск</button>
-<button class="btn" id="add-btn" onclick="openModal()">＋ Новый проект</button>
-<button class="btn ghost icon" id="snow-btn" onclick="toggleSnow()" aria-pressed="true" title="Эффекты (S)" aria-label="Эффекты">❄</button>
-<button class="btn ghost icon" id="cards-btn" onclick="toggleCards()" aria-pressed="false" title="Тёмные карточки" aria-label="Тёмные карточки">◐</button>
-<button class="btn ghost icon" id="sound-btn" onclick="toggleSound()" title="Звук" aria-label="Звук">🔔</button>
-<button class="btn ghost icon" data-admin hidden onclick="openStats()" title="Статистика" aria-label="Статистика">📊</button>
-<button class="btn ghost icon" onclick="openHelp()" title="Справка (?)" aria-label="Справка">？</button>
-<button class="btn ghost icon" data-admin hidden onclick="exportData()" title="Скачать копию" aria-label="Скачать копию">⤓</button>
-<label class="btn ghost icon" data-admin hidden title="Загрузить копию" aria-label="Загрузить копию">⤒<input type="file" accept="application/json" hidden onchange="importData(this)"></label>
-<button class="btn ghost" id="auth-btn" onclick="toggleAuth()">Войти</button>
+<button class="ib" id="theme-btn" onclick="toggleTheme()" title="Тема" aria-label="Тёмная тема"><svg class="i"><use href="#i-moon"/></svg></button>
+<button class="ib" id="snow-btn" onclick="toggleSnow()" aria-pressed="false" title="Эффекты (S)" aria-label="Эффекты"><svg class="i"><use href="#i-sparkles"/></svg></button>
+<button class="ib" id="sound-btn" onclick="toggleSound()" aria-pressed="true" title="Звук" aria-label="Звук"><svg class="i"><use href="#i-bell"/></svg></button>
+<button class="ib" onclick="openHelp()" title="Справка (?)" aria-label="Справка"><svg class="i"><use href="#i-help"/></svg></button>
+<span class="sep" data-admin hidden></span>
+<button class="ib" data-admin hidden onclick="openStats()" title="Статистика" aria-label="Статистика"><svg class="i"><use href="#i-chart"/></svg></button>
+<button class="ib" data-admin hidden onclick="exportData()" title="Скачать копию" aria-label="Скачать копию"><svg class="i"><use href="#i-download"/></svg></button>
+<label class="ib" data-admin hidden title="Загрузить копию" aria-label="Загрузить копию"><svg class="i"><use href="#i-upload"/></svg><input type="file" accept="application/json" hidden onchange="importData(this)"></label>
+<button class="ib auth" id="auth-btn" onclick="toggleAuth()" title="Вход для автора" aria-label="Вход для автора"><svg class="i"><use href="#i-login"/></svg></button>
 </div>
 </header>
 
 <section class="kpi" aria-label="Показатели">
-<div><span>Всего проектов</span><b id="all-n">0</b></div>
-<div><span>В работе и на проверке</span><b id="k-work">0</b></div>
+<div><span>Всего</span><b id="all-n">0</b></div>
+<div><span>В работе</span><b id="k-work">0</b></div>
 <div class="late"><span>Просрочено</span><b id="k-late">0</b></div>
-<div><span>Завершено</span><b id="done-n">0</b><div class="prog-t"><div class="prog-f" id="prog-f"></div></div><span class="prog-p" id="prog-p">0%</span></div>
+<div class="done"><span>Завершено</span><b id="done-n">0</b></div>
+<div class="prog"><div class="prog-t"><div class="prog-f" id="prog-f"></div></div><span class="prog-p" id="prog-p">0%</span></div>
 </section>
 
 <nav class="chips" id="chips" aria-label="Фильтры">
-<button data-f="all" aria-pressed="true">Все</button><button data-f="link" aria-pressed="false">Со ссылкой</button><button data-f="guest" aria-pressed="false">От гостей</button><button data-f="high" aria-pressed="false">Высокий приоритет</button><button data-f="late" aria-pressed="false">Просрочено</button>
-<span class="sp"></span><span id="fnote" hidden>Ничего не найдено</span><button id="view-btn"></button><button id="sort-btn"></button>
+<p class="cap">Фильтры</p>
+<button data-f="all" aria-pressed="true"><svg class="i"><use href="#i-layers"/></svg>Все<em id="fc-all"></em></button>
+<button data-f="link" aria-pressed="false"><svg class="i"><use href="#i-link"/></svg>Со ссылкой<em id="fc-link"></em></button>
+<button data-f="guest" aria-pressed="false"><svg class="i"><use href="#i-users"/></svg>От гостей<em id="fc-guest"></em></button>
+<button data-f="high" aria-pressed="false"><svg class="i"><use href="#i-flag"/></svg>Высокий приоритет<em id="fc-high"></em></button>
+<button data-f="late" aria-pressed="false"><svg class="i"><use href="#i-alert"/></svg>Просрочено<em id="fc-late"></em></button>
+<p class="cap">Вид</p>
+<div class="seg" role="group" aria-label="Вид">
+<button data-v="board" aria-pressed="true"><svg class="i"><use href="#i-board"/></svg>Доска</button>
+<button data-v="time" aria-pressed="false"><svg class="i"><use href="#i-list"/></svg>Хронология</button>
+</div>
+<label class="sort-w"><svg class="i"><use href="#i-sort"/></svg><select id="sort-sel" aria-label="Сортировка"></select></label>
 </nav>
+
+</aside>
+
+<p class="fnote" id="fnote" hidden>По этому запросу ничего не найдено. <button class="link-btn" onclick="clearFilter();setMode('all')">Сбросить фильтры</button></p>
 
 <main class="board">
 <div class="column" data-status="idea" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
@@ -70,15 +127,16 @@
 
 <section id="timeline" class="timeline" aria-label="Хронология"></section>
 
-<section id="guest-idea-section" class="guest" hidden>
-<h2>Есть идея для сайта?</h2>
-<textarea id="guest-idea-input" rows="3" maxlength="280" placeholder="Напишите, что добавить или улучшить…"></textarea>
-<button class="btn" onclick="submitGuestIdea()">Отправить идею</button>
-</section>
-
 <footer class="foot"><span data-sk>冬</span> E.Baltabayev · <span id="yr"></span> · <span id="foot-t"></span> <i class="hanko" aria-hidden="true">バル</i></footer>
 
 <div class="modal-overlay" id="modal-card"><div class="modal"><div id="card-body"></div></div></div>
+
+<div class="modal-overlay" id="modal-idea"><div class="modal">
+<h2>Предложить идею</h2>
+<p class="lead">Что добавить или улучшить? Идея появится на доске после проверки.</p>
+<div class="form-group"><textarea id="guest-idea-input" rows="4" maxlength="280" placeholder="Опишите идею в паре предложений"></textarea></div>
+<div class="modal-actions"><button class="btn ghost" onclick="closeIdea()">Отмена</button><button class="btn" onclick="submitGuestIdea()"><svg class="i"><use href="#i-send"/></svg>Отправить</button></div>
+</div></div>
 
 <div class="modal-overlay" id="modal-help"><div class="modal wide">
 <h2>Справка</h2>
@@ -90,33 +148,33 @@
 <li><i class="kj k-test">試</i><span><b>Тестирование</b>: проверяется</span></li>
 <li><i class="kj k-done">完</i><span><b>Готово</b>: завершено</span></li>
 </ul>
-<h3>Для гостей</h3><p>Нажмите на карточку, чтобы открыть подробности и оставить комментарий. Идею можно отправить в форме внизу, она появится после проверки. За идеи голосуют кнопкой ▲, один раз с устройства. «Поделиться» копирует ссылку на карточку.</p>
-<h3>Для администратора</h3><p>После входа можно создавать, править и удалять проекты, перетаскивать карточки между колонками (на телефоне есть кнопка ➜) и одобрять идеи гостей. ⤓ и ⤒ сохраняют и загружают резервную копию.</p>
+<h3>Для гостей</h3><p>Нажмите на карточку, чтобы открыть подробности и оставить комментарий. Идею можно отправить кнопкой «Предложить идею», она появится после проверки. За идеи голосуют кнопкой со стрелкой, один раз с устройства. «Поделиться» копирует ссылку на карточку.</p>
+<h3>Для администратора</h3><p>После входа можно создавать, править и удалять проекты, перетаскивать карточки между колонками (или кнопкой со стрелкой на карточке) и одобрять идеи гостей. В панели слева есть статистика, выгрузка и загрузка резервной копии.</p>
 <h3>Горячие клавиши</h3>
-<p><kbd>/</kbd> поиск &nbsp; <kbd>?</kbd> справка &nbsp; <kbd>N</kbd> новый проект &nbsp; <kbd>S</kbd> эффекты &nbsp; <kbd>Esc</kbd> закрыть окно</p>
-<h3>Связь</h3><p>Значок вверху показывает состояние: «на связи», «из кэша» или «нет сети». Настройки запоминаются в браузере.</p>
+<p><kbd>/</kbd> поиск &nbsp; <kbd>?</kbd> справка &nbsp; <kbd>N</kbd> новый проект &nbsp; <kbd>S</kbd> эффекты &nbsp; <kbd>T</kbd> тема &nbsp; <kbd>Esc</kbd> закрыть окно</p>
+<h3>Связь</h3><p>Индикатор внизу панели показывает состояние: «на связи», «из кэша» или «нет сети». Настройки запоминаются в браузере.</p>
 </div>
 <div class="modal-actions"><button class="btn" onclick="closeHelp()">Понятно</button></div>
 </div></div>
 
 <div class="modal-overlay" id="modal">
 <div class="modal">
-<div id="admin-form" style="display:none">
+<div id="admin-form">
 <h2>Добавить проект</h2>
-<div class="form-group"><label>Название проекта</label><input type="text" id="input-title" placeholder="Например: Turan Camp"></div>
-<div class="form-group"><label>Краткое описание</label><textarea id="input-desc" rows="2" placeholder="Что это за проект…"></textarea></div>
-<div class="form-group"><label>Ссылка на проект (URL)</label><input type="url" id="input-link" placeholder="https://..."></div>
-<div class="row2"><div class="form-group"><label>Приоритет</label><select id="input-prio"><option value="low">Низкий</option><option value="med" selected>Средний</option><option value="high">Высокий</option><option value="crit">Критический</option></select></div>
-<div class="form-group"><label>Срок</label><input type="date" id="input-due"></div></div>
-<div class="form-group"><label>Статус</label>
-<select id="input-status"><option value="idea">💡 Идея</option><option value="dev" selected>⚙️ В разработке</option><option value="test">🧪 Тестирование</option><option value="done">✅ Готово</option></select></div>
-<div class="form-group"><label>Ответ на идею</label><select id="input-verdict"><option value="">Без ответа</option><option value="accepted">Принято</option><option value="planned">В планах</option><option value="declined">Отклонено</option></select></div>
-<div class="form-group"><label>Комментарий автора</label><textarea id="input-reply" rows="2" maxlength="300" placeholder="Что вы думаете об этой идее…"></textarea></div>
-<div class="form-group"><label>Теги (через запятую)</label><input type="text" id="input-tags" placeholder="сайт, игра, telegram"></div>
-<div class="form-group"><label>Скриншот (ссылка на картинку)</label><input type="url" id="input-shot" placeholder="https://.../preview.jpg"></div>
+<div class="form-group"><label for="input-title">Название проекта</label><input type="text" id="input-title" placeholder="Например: Turan Camp"></div>
+<div class="form-group"><label for="input-desc">Краткое описание</label><textarea id="input-desc" rows="2" placeholder="Что это за проект"></textarea></div>
+<div class="form-group"><label for="input-link">Ссылка на проект (URL)</label><input type="url" id="input-link" placeholder="https://..."></div>
+<div class="row2"><div class="form-group"><label for="input-status">Статус</label>
+<select id="input-status"><option value="idea">Идея</option><option value="dev" selected>В разработке</option><option value="test">Тестирование</option><option value="done">Готово</option></select></div>
+<div class="form-group"><label for="input-prio">Приоритет</label><select id="input-prio"><option value="low">Низкий</option><option value="med" selected>Средний</option><option value="high">Высокий</option><option value="crit">Критический</option></select></div></div>
+<div class="row2"><div class="form-group"><label for="input-due">Срок</label><input type="date" id="input-due"></div>
+<div class="form-group"><label for="input-verdict">Ответ на идею</label><select id="input-verdict"><option value="">Без ответа</option><option value="accepted">Принято</option><option value="planned">В планах</option><option value="declined">Отклонено</option></select></div></div>
+<div class="form-group"><label for="input-reply">Комментарий автора</label><textarea id="input-reply" rows="2" maxlength="300" placeholder="Что вы думаете об этой идее"></textarea></div>
+<div class="form-group"><label for="input-tags">Теги (через запятую)</label><input type="text" id="input-tags" placeholder="сайт, игра, telegram"></div>
+<div class="form-group"><label for="input-shot">Скриншот (ссылка на картинку)</label><input type="url" id="input-shot" placeholder="https://.../preview.jpg"></div>
 <div class="modal-actions">
 <button class="btn ghost" onclick="closeModal()">Отмена</button>
-<button class="btn" onclick="addTaskAdmin()">Сохранить</button>
+<button class="btn" onclick="addTaskAdmin()"><svg class="i"><use href="#i-check"/></svg>Сохранить</button>
 </div>
 </div>
 </div>
@@ -129,8 +187,8 @@
 <div class="modal-overlay" id="modal-auth">
 <div class="modal">
 <h2>Вход для администратора</h2>
-<div class="form-group"><label>Email</label><input type="email" id="auth-email" placeholder="admin@turan.kz"></div>
-<div class="form-group"><label>Пароль</label><input type="password" id="auth-pass" placeholder="••••••••"></div>
+<div class="form-group"><label for="auth-email">Email</label><input type="email" id="auth-email" placeholder="admin@turan.kz" autocomplete="username"></div>
+<div class="form-group"><label for="auth-pass">Пароль</label><input type="password" id="auth-pass" placeholder="••••••••" autocomplete="current-password"></div>
 <div class="modal-actions">
 <button class="btn ghost" onclick="closeAuthModal()">Отмена</button>
 <button class="btn" onclick="login()">Войти</button>
