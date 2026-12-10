@@ -224,8 +224,8 @@ window.sendComment = async () => {
   const text = $('cm-text').value.trim().slice(0, 300); if (!text) return toast('Напишите комментарий', true);
   if (!isAdmin && Date.now() - store.get('lastCm', 0) < 3e4) return toast('Подождите полминуты', true);
   try {
-    await addDoc(commC, { task: openId, text, name: isAdmin ? 'Автор' : $('cm-name').value.trim().slice(0, 30), createdAt: Date.now(), approved: isAdmin, admin: isAdmin });
-    $('cm-text').value = ''; if (!isAdmin) { store.set('lastCm', Date.now()); toast('Спасибо! Комментарий появится после проверки'); }
+    await addDoc(commC, { task: openId, text, name: isAdmin ? 'Автор' : $('cm-name').value.trim().slice(0, 30), createdAt: Date.now(), approved: true, admin: isAdmin }); // комментарии публикуются сразу, без модерации
+    $('cm-text').value = ''; if (!isAdmin) { store.set('lastCm', Date.now()); toast('Комментарий опубликован'); }
   } catch (e) { handle(e); }
 };
 window.approveComment = (id) => updateDoc(doc(db, 'comments', id), { approved: true }).catch(handle);
